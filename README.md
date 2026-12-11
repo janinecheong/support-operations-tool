@@ -10,10 +10,11 @@ This application applies deterministic business rules to prioritize tickets, exp
 
 ## Application Preview
 
-Screenshots and a live application link will be added once they have been verified.
+**Live application:** [https://vc-support-operations.streamlit.app](https://vc-support-operations.streamlit.app)
 
-- **Live application:** not yet available
-- **Screenshots:** to be added
+![Application overview showing the fixed assessment date, the queue overview metrics and the start of the prioritized ticket queue](docs/images/application-overview.png)
+
+The hosted demonstration uses shared application state. Workflow changes may be visible to other visitors, and SQLite data may not persist across application restarts or redeployments.
 
 ## Project Origin
 
@@ -180,7 +181,12 @@ support-operations-tool/
 ├── CLAUDE.md           # Development and governance document
 ├── README.md
 ├── .gitignore
-├── .gitattributes      # Keeps LF line endings for tickets.csv
+├── .gitattributes      # LF line endings for all text files, with an explicit rule for tickets.csv
+├── .streamlit/
+│   └── config.toml     # Default light theme
+├── docs/
+│   └── images/
+│       └── application-overview.png
 └── tests/
     ├── conftest.py         # Isolated test database fixtures
     ├── test_rules.py       # Business rules
@@ -205,7 +211,7 @@ Installation has been verified in a fresh, isolated virtual environment on Windo
 Windows (PowerShell):
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/janinecheong/support-operations-tool.git
 cd support-operations-tool
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -214,7 +220,7 @@ python -m venv .venv
 macOS or Linux:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/janinecheong/support-operations-tool.git
 cd support-operations-tool
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
@@ -226,7 +232,7 @@ python3 -m venv .venv
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-On macOS or Linux, use `.venv/bin/python -m streamlit run app.py`. Streamlit prints a local URL (normally `http://localhost:8501`).
+On macOS or Linux, use `.venv/bin/python -m streamlit run app.py`. Streamlit prints a local URL (normally `http://localhost:8501`). The application opens in light mode by default (set in `.streamlit/config.toml`); viewers can still change the theme in Streamlit's settings menu.
 
 ### Database initialization and persistence
 
@@ -287,7 +293,21 @@ Reproducibility was verified on Windows 11 with Python 3.12.10:
 - All 192 automated tests passed in that environment.
 - The application launched from that environment with a new database, and manual browser verification confirmed the prioritized queue, recurring issue detection, status updates, note persistence after a browser refresh and ticket isolation.
 
-Transitive dependencies are not locked, so later installations may resolve different versions of them. macOS, Linux and other Python versions have not been tested, and installation from a fresh clone of the repository has not yet been verified.
+Transitive dependencies are not locked, so later installations may resolve different versions of them. macOS, Linux and other Python versions have not been tested locally, and installation from a fresh local clone of the repository has not yet been verified.
+
+### Hosted deployment
+
+The application is deployed to Streamlit Community Cloud from the `main` branch of this repository, using Python 3.12 and `app.py`.
+
+I verified the public deployment manually and read-only, in an incognito browser window:
+
+- the repository and the deployed application are publicly accessible;
+- the baseline dashboard metrics are correct;
+- the queue is prioritized as expected;
+- recurring issue detection shows the expected group;
+- the ticket detail interface works.
+
+These hosted checks were manual and deliberately read-only, to keep the shared demonstration data clean. Hosted status changes, notes and their persistence have not been tested on the deployment, and the automated test suite does not run there. Persistence and ticket isolation were verified locally, as described above.
 
 Testing covers the supplied scenario and targeted synthetic cases. It is not exhaustive, and the application is not production-ready.
 

@@ -40,13 +40,13 @@ Internal project conventions (not part of the supplied scenario materials): HR-0
 | Business logic and prioritization | Deterministic Python functions |
 | Automated testing | pytest |
 | Version control / delivery | Git, GitHub |
-| Optional deployment | Streamlit Community Cloud |
+| Deployment | Streamlit Community Cloud (Python 3.12, `main` branch, `app.py`) |
 
 Do not substitute technologies or add dependencies without approval.
 
 `requirements.txt` pins the two direct dependencies to the versions used in development and testing (`streamlit==1.68.0`, `pytest==9.2.0`). Transitive dependencies are not pinned. Change these versions only with approval and a full test run.
 
-Repository naming: the local project folder is `monday-queue`; the approved planned GitHub repository name is `support-operations-tool`. The GitHub repository has not been created yet.
+Repository and deployment: the local project folder is `monday-queue`. The public GitHub repository is https://github.com/janinecheong/support-operations-tool (default branch `main`), and the application is deployed at https://vc-support-operations.streamlit.app.
 
 Repository contents (runtime databases, virtual environments, caches and private development records are git-ignored and not part of the repository):
 
@@ -61,7 +61,12 @@ support-operations-tool/      # local folder: monday-queue
 ├── CLAUDE.md
 ├── README.md
 ├── .gitignore
-├── .gitattributes
+├── .gitattributes            # LF for all text files; explicit rule for tickets.csv
+├── .streamlit/
+│   └── config.toml           # Default light theme only
+├── docs/
+│   └── images/
+│       └── application-overview.png   # README screenshot
 └── tests/
     ├── conftest.py           # Isolated temporary database fixtures
     ├── test_rules.py
@@ -127,7 +132,7 @@ The expected queue order for the supplied dataset was established independently 
 ## 6. Source data and persistence
 
 - `tickets.csv` is the original read-only source. Never modify, normalize, enrich or correct it.
-- `.gitattributes` sets `tickets.csv text eol=lf` so the source file keeps LF line endings across Git checkouts on any platform.
+- `.gitattributes` sets `* text=auto eol=lf`, so text files are stored and checked out with LF line endings on any platform, and keeps an explicit `tickets.csv text eol=lf` rule so the source file is always treated as LF text.
 - **ID-08** Initialize SQLite from the CSV. Insert missing tickets only; never overwrite existing records or persisted changes.
 - **ID-09** Keep the original statuses (`open`, `waiting on us`, `waiting on warehouse`) and add `resolved`.
 - **ID-10** Status changes are allowed. Notes are append-only; preserve the original CSV note and all previous entries.
@@ -170,7 +175,8 @@ Implementation (`patterns.py`):
 - Application heading and browser tab title: **VCycene Support Operations**.
 - Description: "Prioritize customer tickets, monitor service deadlines, manage case workflows, and identify recurring product issues in one workspace."
 - The fixed assessment date (Monday, October 5, 2026) and the fictional-data disclaimer remain displayed.
-- The local project folder (`monday-queue`), database file (`monday_queue.db`), environment variable (`MONDAY_QUEUE_DB`) and source files keep their existing names. The planned GitHub repository name (`support-operations-tool`) and the neutral README title ("Support Operations Tool") do not rename the application.
+- Default theme: light, set only by `[theme] base = "light"` in `.streamlit/config.toml`. No custom CSS, colours or other theme settings. Viewers can still change the theme in Streamlit's settings menu.
+- The local project folder (`monday-queue`), database file (`monday_queue.db`), environment variable (`MONDAY_QUEUE_DB`) and source files keep their existing names. The GitHub repository name (`support-operations-tool`), the deployment URL and the neutral README title ("Support Operations Tool") do not rename the application.
 
 ## 8. Coding conventions and constraints
 
@@ -207,7 +213,8 @@ Implementation (`patterns.py`):
 | Launch | `.venv\Scripts\python.exe -m streamlit run app.py` | `.venv/bin/python -m streamlit run app.py` |
 
 - Tested environment: Windows 11 with PowerShell and Python 3.12.10. Clean-environment verification: a fresh, isolated virtual environment (no system site-packages or development-environment packages) was created; installation from `requirements.txt` succeeded with Streamlit 1.68.0 and pytest 9.2.0; `pip check` found no broken requirements; all 192 automated tests passed; and the application launched with a new database and passed manual browser verification of the prioritized queue, recurring issue detection, status updates, note persistence after refresh and ticket isolation.
-- Reproducibility limitations: transitive dependencies are not locked; the macOS/Linux commands are documented equivalents and, like other Python versions, have not been tested; installation from a fresh clone of the repository has not yet been verified.
+- Hosted deployment: deployed to Streamlit Community Cloud from `main` using Python 3.12 and `app.py`. The project owner verified it manually and read-only in an incognito browser: public accessibility of the repository and application, baseline dashboard metrics, queue prioritization, recurring issue detection and the ticket detail interface. Hosted statuses and notes were deliberately not changed, so hosted write persistence has not been tested, and the automated suite does not run on the deployment. Persistence and ticket isolation are verified locally (automated tests and local browser verification).
+- Reproducibility limitations: transitive dependencies are not locked; the macOS/Linux commands are documented equivalents and, like other Python versions, have not been tested locally; installation from a fresh local clone of the repository has not yet been verified; hosted write persistence has not been verified.
 
 ### Known limitations of evidence interpretation
 
